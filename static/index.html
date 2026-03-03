@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoCompare</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7"/>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+        </svg>
+        <span>VideoCompare</span>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-view="upload">Compare</button>
+        <button class="nav-btn" data-view="history">History</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Upload / Compare View ────────────────────────────── -->
+    <section id="upload-view" class="view active">
+      <div class="section-header">
+        <h2>Video Quality Comparison</h2>
+        <p class="subtitle">Upload a reference and distorted video to measure VMAF, SSIM, and PSNR quality metrics.</p>
+      </div>
+
+      <div class="upload-grid">
+        <!-- Reference -->
+        <div class="upload-card" id="ref-card">
+          <div class="upload-zone" id="ref-zone">
+            <input type="file" id="ref-input" accept="video/*" hidden />
+            <div class="upload-prompt">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p class="upload-label">Reference Video</p>
+              <p class="upload-hint">Drag & drop or click to browse</p>
+            </div>
+            <div class="upload-preview hidden">
+              <video muted></video>
+              <div class="file-meta"></div>
+              <button class="remove-btn" title="Remove">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distorted -->
+        <div class="upload-card" id="dist-card">
+          <div class="upload-zone" id="dist-zone">
+            <input type="file" id="dist-input" accept="video/*" hidden />
+            <div class="upload-prompt">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p class="upload-label">Distorted Video</p>
+              <p class="upload-hint">Drag & drop or click to browse</p>
+            </div>
+            <div class="upload-preview hidden">
+              <video muted></video>
+              <div class="file-meta"></div>
+              <button class="remove-btn" title="Remove">&times;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="compare-btn" class="btn-primary" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Compare
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div id="progress-section" class="hidden">
+        <div class="progress-card">
+          <div class="progress-header">
+            <span id="progress-status">Initializing...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Results View ─────────────────────────────────────── -->
+    <section id="results-view" class="view">
+      <button id="back-btn" class="btn-ghost">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        New Comparison
+      </button>
+
+      <!-- Metric cards -->
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <!-- Video info table -->
+      <div class="info-panel">
+        <h3>Video Information</h3>
+        <table id="info-table">
+          <thead><tr><th></th><th>Reference</th><th>Distorted</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Side-by-side players -->
+      <div class="players-panel">
+        <h3>Side-by-Side Playback</h3>
+        <div class="players-grid">
+          <div class="player-col">
+            <span class="player-label">Reference</span>
+            <video id="ref-player" preload="auto"></video>
+          </div>
+          <div class="player-col">
+            <span class="player-label">Distorted</span>
+            <video id="dist-player" preload="auto"></video>
+          </div>
+        </div>
+        <div class="playback-controls">
+          <button id="play-btn" class="ctrl-btn" title="Play / Pause">
+            <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg id="pause-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <input type="range" id="seek-bar" min="0" max="1000" value="0" />
+          <span id="time-display">0:00 / 0:00</span>
+        </div>
+      </div>
+
+      <!-- Per-frame chart -->
+      <div class="chart-panel">
+        <h3>Per-Frame Quality Metrics</h3>
+        <div class="chart-tabs">
+          <button class="chart-tab active" data-metric="vmaf">VMAF</button>
+          <button class="chart-tab" data-metric="ssim">SSIM</button>
+          <button class="chart-tab" data-metric="psnr">PSNR</button>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="metrics-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="export-bar">
+        <button id="export-btn" class="btn-secondary">Export JSON Report</button>
+      </div>
+    </section>
+
+    <!-- ── History View ─────────────────────────────────────── -->
+    <section id="history-view" class="view">
+      <div class="section-header">
+        <h2>Comparison History</h2>
+      </div>
+      <div id="history-list" class="history-list">
+        <p class="empty-state">No comparisons yet.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

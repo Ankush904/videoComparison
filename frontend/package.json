@@ -1,0 +1,15 @@
+{
+  "name": "videocompare-frontend",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/app.ts --bundle --minify --sourcemap --outfile=../static/js/app.js --target=es2020",
+    "dev": "esbuild src/app.ts --bundle --sourcemap --outfile=../static/js/app.js --target=es2020 --watch"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}

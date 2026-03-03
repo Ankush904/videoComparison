@@ -1,0 +1,12 @@
+services:
+  videocompare:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - VMAF_MODEL_PATH=/usr/share/model/vmaf_v0.6.1.json
+      - MAX_UPLOAD_BYTES=10737418240
+      - VMAF_THREADS=4
+    restart: unless-stopped
